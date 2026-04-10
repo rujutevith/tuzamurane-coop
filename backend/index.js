@@ -14,14 +14,22 @@ const db = mysql.createPool({
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
     password: process.env.DB_PASS,
-    database: process.env.DB_NAME
+    database: process.env.DB_NAME,
+    port: process.env.DB_PORT || 10002, // Updated to match your Aiven screenshot port
+    ssl: { rejectUnauthorized: false }  
+});
+
+// ==========================================
+// NEW: ROOT ROUTE (Fixes the 404/Cannot GET error)
+// ==========================================
+app.get('/', (req, res) => {
+    res.send("TUZAMURANE API is running successfully! Access your data at /api/members");
 });
 
 // ==========================================
 // AUTHENTICATION ENDPOINTS (Staff Login)
 // ==========================================
 
-// POST: Register a new staff user
 app.post('/api/register', (req, res) => {
     const { username, password } = req.body;
     if (!username || !password) return res.status(400).json({ error: "Username and password required" });
@@ -36,7 +44,6 @@ app.post('/api/register', (req, res) => {
     });
 });
 
-// POST: Login staff user
 app.post('/api/login', (req, res) => {
     const { username, password } = req.body;
     const query = "SELECT * FROM users WHERE username = ? AND password = ?";
@@ -55,7 +62,6 @@ app.post('/api/login', (req, res) => {
 // MEMBER MANAGEMENT ENDPOINTS
 // ==========================================
 
-// POST: Add a member
 app.post('/api/members', (req, res) => {
     const { full_name, email, phone } = req.body;
     if (!full_name || !email || !phone) return res.status(400).json({ error: "All fields are required" });
@@ -67,7 +73,6 @@ app.post('/api/members', (req, res) => {
     });
 });
 
-// GET: View all members
 app.get('/api/members', (req, res) => {
     db.query("SELECT * FROM members", (err, results) => {
         if (err) return res.status(500).json({ error: err.message });
@@ -75,7 +80,6 @@ app.get('/api/members', (req, res) => {
     });
 });
 
-// GET: View one member
 app.get('/api/members/:id', (req, res) => {
     db.query("SELECT * FROM members WHERE id = ?", [req.params.id], (err, result) => {
         if (err) return res.status(500).json({ error: err.message });
@@ -83,7 +87,6 @@ app.get('/api/members/:id', (req, res) => {
     });
 });
 
-// PUT: Update member
 app.put('/api/members/:id', (req, res) => {
     const { full_name, email, phone, status } = req.body;
     const query = "UPDATE members SET full_name=?, email=?, phone=?, status=? WHERE id=?";
@@ -93,7 +96,6 @@ app.put('/api/members/:id', (req, res) => {
     });
 });
 
-// DELETE: Delete member
 app.delete('/api/members/:id', (req, res) => {
     db.query("DELETE FROM members WHERE id = ?", [req.params.id], (err) => {
         if (err) return res.status(500).json({ error: err.message });
@@ -103,4 +105,6 @@ app.delete('/api/members/:id', (req, res) => {
 
 // Start Server
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running on port ${PORT}`);
+});
