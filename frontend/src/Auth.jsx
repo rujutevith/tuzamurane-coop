@@ -1,17 +1,22 @@
 import React, { useState } from 'react';
 import axios from 'axios';
-import { GoogleLogin } from '@react-oauth/google'; // Import Google Login
+import { GoogleLogin } from '@react-oauth/google';
 
 const Auth = ({ onLoginSuccess }) => {
     const [isRegistering, setIsRegistering] = useState(false);
     const [form, setForm] = useState({ username: '', password: '' });
     const [message, setMessage] = useState({ text: '', isError: false });
 
+    // Update this URL to your live Render Backend URL
+    const API_BASE_URL = "https://tuzamurane.onrender.com/api";
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         const endpoint = isRegistering ? 'register' : 'login';
         try {
-            const res = await axios.post(`http://localhost:5000/api/${endpoint}`, form);
+            // Updated from localhost to your live URL
+            const res = await axios.post(`${API_BASE_URL}/${endpoint}`, form);
+            
             if (isRegistering) {
                 setMessage({ text: "Registration successful!", isError: false });
                 setIsRegistering(false);
@@ -19,15 +24,12 @@ const Auth = ({ onLoginSuccess }) => {
                 onLoginSuccess(res.data.user);
             }
         } catch (err) {
-            setMessage({ text: err.response?.data?.error || "Error", isError: true });
+            setMessage({ text: err.response?.data?.error || "Error connecting to server", isError: true });
         }
     };
 
-    // Handle Google Success
     const handleGoogleSuccess = (credentialResponse) => {
         console.log("Google Login Success:", credentialResponse);
-        // Usually, you'd send this token to your backend to verify
-        // For now, we will mock a success for the UI
         onLoginSuccess({ username: "Google User" });
     };
 
@@ -38,6 +40,12 @@ const Auth = ({ onLoginSuccess }) => {
                     <h2 className="text-4xl font-extrabold text-slate-800">TUZAMURANE</h2>
                     <p className="text-slate-500 mt-2">Sign in to your dashboard</p>
                 </div>
+
+                {message.text && (
+                    <div className={`mb-4 p-3 rounded-lg text-center text-sm ${message.isError ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'}`}>
+                        {message.text}
+                    </div>
+                )}
 
                 <form onSubmit={handleSubmit} className="space-y-4" autoComplete="off">
                     <input 
@@ -60,24 +68,22 @@ const Auth = ({ onLoginSuccess }) => {
                     </button>
                 </form>
 
-                {/* --- SEPARATOR --- */}
                 <div className="flex items-center my-6">
                     <div className="flex-1 h-px bg-slate-200"></div>
                     <span className="px-3 text-slate-400 text-xs uppercase font-bold">Or continue with</span>
                     <div className="flex-1 h-px bg-slate-200"></div>
                 </div>
 
-                {/* --- SOCIAL BUTTONS --- */}
                 <div className="flex flex-col gap-3 items-center">
+                    {/* Fixed width: width prop must be a number or use containerProps for 100% */}
                     <GoogleLogin 
                         onSuccess={handleGoogleSuccess}
                         onError={() => setMessage({ text: "Google Login Failed", isError: true })}
                         theme="outline"
                         shape="pill"
-                        width="100%"
+                        useOneTap
                     />
                     
-                    {/* Placeholder for Microsoft/Other */}
                     <button className="w-full flex items-center justify-center gap-3 border border-slate-200 py-2.5 rounded-full text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-all">
                         <img src="https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg" alt="MS" className="w-4 h-4" />
                         Continue with Microsoft

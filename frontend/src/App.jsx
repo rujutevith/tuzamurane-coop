@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import Auth from './Auth'; // Ensure you created the Auth.jsx file
 
-const API_URL = "https://tuzamurane.onrender.com/api";
+const API_URL = "https://tuzamurane.onrender.com/";
 
 function App() {
     // 1. Authentication State
